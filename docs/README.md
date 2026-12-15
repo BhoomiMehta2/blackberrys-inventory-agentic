@@ -1,57 +1,44 @@
-# Blackberrys inventory
 
-Local admin tool for product stock and sales. There is no shopper-facing storefront.
 
-## Run
+# Blackberrys Inventory (Admin-only)
 
-From the repo root:
+Admin inventory system for the D2C brand Blackberrys. No storefront.
+Stack: FastAPI, SQLite (SQLAlchemy), one HTML admin page, JWT auth, stdio MCP server.
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
+## Live links
+- Admin app: https://blackberrys-inventory-agentic-1.onrender.com
+- API docs: https://blackberrys-inventory-agentic-1.onrender.com/api/docs
+- MCP server: runs locally (see below)
+- Note: free Render plan sleeps when idle, first load can take ~50s.
+
+## Test credentials
+| Role | Username | Password | Access |
+|---|---|---|---|
+| Admin | admin | admin123 | everything |
+| Inventory Manager | manager | manager123 | edit stock, record sales |
+| Analyst | analyst | analyst123 | read-only |
+
+## Run locally
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 python -m backend.app.seed
 uvicorn backend.app.main:app --reload
-```
+Open http://127.0.0.1:8000
 
-Open http://127.0.0.1:8000 for the admin page. API docs are at http://127.0.0.1:8000/api/docs.
+## Excel / CSV
+Use the upload and download buttons on the admin page.
+Sample files are in sample-data/.
 
-`python -m backend.app.seed` wipes the SQLite file and reloads `sample-data/products.csv` (25 products) plus a fixed set of fake sales. Stock on hand is opening quantity minus those sales. It also creates three demo users.
+## Ask box (prompt layer)
+Try: `low stock`, `white shirts`, `sell 1 BB-FS-001 online`, `set BB-FS-001 to 12`.
+Role checks are the same as the forms (analyst cannot change stock).
+Currently keyword-based, not an LLM.
 
-## Demo logins
+## MCP server
+BB_API_URL=https://blackberrys-inventory-agentic-1.onrender.com \
+BB_USERNAME=manager BB_PASSWORD=manager123 python mcp-server/server.py
+Tools: inventory_summary, list_products, recent_sales, record_sale, update_stock.
 
-| Username | Password | What they can do |
-| --- | --- | --- |
-| admin | admin123 | Everything, including create and delete |
-| manager | manager123 | Edit inventory and record sales |
-| analyst | analyst123 | Read only |
-
-The page hides buttons the role should not use. The API checks the role on every request. Set `JWT_SECRET` in the environment to replace the local demo signing secret.
-
-## Ask box
-
-The admin page has an Ask box. It answers short questions about stock, revenue, and sales. A manager or admin can also change stock in the same box:
-
-- `low stock`
-- `white shirts`
-- `sell 1 BB-FS-001 online`
-- `set BB-FS-001 to 12`
-
-An analyst who asks for a change gets an explanation and no stock update. The same questions are available to an external agent through `mcp-server/` (see that folder’s README). Run the API first, then start the MCP process with `BB_USERNAME` and `BB_PASSWORD`.
-
-## Layout
-
-- `backend/` — FastAPI app, SQLAlchemy models, seed script. Database file: `backend/inventory.db`.
-- `frontend/` — single admin page served by the API.
-- `sample-data/` — product CSV, plus `inventory.csv` and `sales.csv` for the upload buttons.
-- `mcp-server/` — stdio MCP server that calls this API with a demo login.
-- `docs/` — this note.
-
-## Models
-
-- **users** — username, password hash, role (admin, manager, analyst).
-- **products** — SKU, name, category, size, color, price (INR).
-- **inventory** — one row per product: quantity on hand, reorder level, warehouse.
-- **sales** — quantity, unit price, store or online channel, sold-at time.
-
-Inventory and sales can be downloaded or uploaded as CSV or Excel. An inventory upload sets quantities by SKU. A sales upload adds sales and reduces stock.
+## Not built yet
+Agent API keys and /agent/v1 JSON endpoints, LLM tool-calling prompts,
+prompt dashboards, Shopify, automated setup workflow.
