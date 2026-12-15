@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "blackberrys-inventory": {
+      "command": "python3",
+      "args": ["mcp-server/server.py"],
+      "env": {
+        "BB_API_URL": "https://blackberrys-inventory-agentic-1.onrender.com",
+        "BB_USERNAME": "manager",
+        "BB_PASSWORD": "manager123"
+      }
+    }
+  }
+}
