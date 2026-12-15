@@ -42,3 +42,15 @@ Tools: inventory_summary, list_products, recent_sales, record_sale, update_stock
 ## Not built yet
 Agent API keys and /agent/v1 JSON endpoints, LLM tool-calling prompts,
 prompt dashboards, Shopify, automated setup workflow.
+
+
+
+## Sample curl requests
+# 1. Login (check exact path at /api/docs)
+curl -X POST https://blackberrys-inventory-agentic-1.onrender.com/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"manager","password":"manager123"}'
+
+# 2. Use the returned token
+curl https://blackberrys-inventory-agentic-1.onrender.com/api/products \
+  -H "Authorization: Bearer <TOKEN>"s
