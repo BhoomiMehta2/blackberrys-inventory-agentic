@@ -1,0 +1,4 @@
+sku,name,quantity_on_hand,reorder_level,location
+BB-FS-001,Slim Fit Formal Shirt,30,10,Central Warehouse
+BB-PO-001,Pique Polo,40,12,Central Warehouse
+BB-BT-001,Leather Belt,48,15,Central Warehouse

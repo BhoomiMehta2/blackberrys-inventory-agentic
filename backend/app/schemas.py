@@ -116,3 +116,11 @@ class SummaryOut(BaseModel):
 
 class ImportResult(BaseModel):
     rows: int
+
+
+class AskIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+class AskOut(BaseModel):
+    reply: str

@@ -1,0 +1,3 @@
+sku,quantity,unit_price,channel,sold_at
+BB-BT-001,1,1799,store,2026-12-01T10:00:00+00:00
+BB-PO-001,1,1999,online,2026-12-02T11:30:00+00:00

@@ -10,8 +10,16 @@ import random
 from datetime import timedelta
 from pathlib import Path
 
+from .auth import hash_password
 from .database import Base, SessionLocal, engine
-from .models import Inventory, Product, Sale, utcnow
+from .models import Inventory, Product, Sale, User, utcnow
+
+# Demo accounts. Passwords are also listed in docs/README.md.
+DEMO_USERS = (
+    ("admin", "admin123", "admin"),
+    ("manager", "manager123", "manager"),
+    ("analyst", "analyst123", "analyst"),
+)
 
 CSV_PATH = Path(__file__).resolve().parents[2] / "sample-data" / "products.csv"
 
@@ -74,10 +82,13 @@ def main():
 
     db = SessionLocal()
     try:
+        for username, password, role in DEMO_USERS:
+            db.add(User(username=username, password_hash=hash_password(password), role=role))
         products = load_products(db)
         add_fake_sales(db, products)
         db.commit()
         print(f"Seeded {len(products)} products with fake sales.")
+        print("Users: admin/admin123, manager/manager123, analyst/analyst123")
     finally:
         db.close()
 
